@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:18.20.5-alpine3.20 AS client-builder
+FROM --platform=$BUILDPLATFORM dhi.io/node:24-alpine3.23-dev AS client-builder
 WORKDIR /app/client
 # cache packages in layer
 COPY client/package.json /app/client/package.json
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/usr/local/share/.cache/yarn-${TARGETARCH} yarn bu
 COPY docker-compose.yaml docker-compose.yaml
 
 
-FROM debian:bullseye-slim
+FROM dhi.io/static:20260413-alpine3.23
 LABEL org.opencontainers.image.title="Microcks" \
     org.opencontainers.image.description="API Mocking and Testing for REST, GraphQL, gRPC and AsyncAPI." \
     org.opencontainers.image.vendor="Microcks" \
