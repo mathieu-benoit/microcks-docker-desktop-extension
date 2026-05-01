@@ -38,20 +38,23 @@ jobs:
             echo "IMAGE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
           fi
 
+      - name: Login to Docker.io Registry
+        run: |
+          echo ${{ secrets.DOCKERHUB_PASSWORD }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
+      
       - name: Package container image
         run: |
           docker buildx build --platform=linux/amd64 --tag=microcks/microcks-docker-desktop-extension:$IMAGE_TAG .
 
-      - name: Valdiate extension completion
+      - name: Validate extension completion
         run: |
           # Does not work with the docker version of ubuntu-latest for now
           #docker extension validate metadata.json
           #docker extension validate microcks/microcks-docker-desktop-extension:$IMAGE_TAG
 
-      - name: Login and push to Docker.io Registry
+      - name: Push to Docker.io Registry
         if: github.repository_owner == 'microcks'
         run: |
-          echo ${{ secrets.DOCKERHUB_PASSWORD }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
           BUILDER=buildx-multi-arch
           docker buildx inspect $BUILDER || docker buildx create --name=$BUILDER --driver=docker-container --driver-opt=network=host
           docker buildx build --push \
